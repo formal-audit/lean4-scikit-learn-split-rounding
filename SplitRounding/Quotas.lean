@@ -157,6 +157,11 @@ theorem guarded_repair (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
     c.1 - 1 ≤ r.1 ∧ r.1 ≤ c.1 ∧ c.2 ≤ r.2 ∧ r.2 ≤ c.2 + 1 ∧
     (quota (scale s) a b n r ↔
       min (step s (a * n)) (step s (b * n)) < threshold (scale s) a n) := by
-  sorry
+  have eq (c : ℤ × ℤ) := (exact_quotas (scale s) a b n c
+    (by unfold scale; positivity) h.2.2.1).1
+  dsimp only [repair]
+  simp only [eq, decomposition s a b n h, h.2.2.1, true_and, min_lt_iff,
+    Prod.ext_iff, excess, allocate, crosses]
+  split <;> split <;> split <;> dsimp only <;> omega
 
 end SplitRounding
