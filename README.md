@@ -21,6 +21,12 @@ An ordered evaluation misses index 179, the newest observation. In a [grouped ex
 
 The [validator](https://github.com/scikit-learn/scikit-learn/blob/6bc0bbcca5e0d30fec68ec4be8363e5a1a787516/sklearn/model_selection/_split.py#L2458-L2495) takes a floor for training and a ceiling for testing. It multiplies in floating point first. Both exact products in the example lie $36/2^{53}$ from an integer. Only the test product rounds onto that integer. The ceiling loses the fractional part that would have supplied the final test row.
 
+## Prior work
+
+A [2021 report](https://stackoverflow.com/questions/67684768) traces a missing row to multiplication by `.7` and `.3`. Those stored fractions sum to $1-2^{-54}$. [scikit-learn issue 5948](https://github.com/scikit-learn/scikit-learn/issues/5948) explains why a caller might deliberately leave some observations unused.
+
+The example above removes that ambiguity. Its fractions are exact complements. Lean establishes when the rounded products change the total in either direction and gives the smallest binary64 examples with a positive training size.
+
 ## What the proof settles
 
 The [model](SplitRounding/Defs.lean) defines the directed inequalities independently of the rounded calculation. For complementary binary inputs at precision $p$, with an exactly represented sample size $n\le 2^{p-1}$ and no exponent clipping, Lean checks the following results.
@@ -29,11 +35,11 @@ The [model](SplitRounding/Defs.lean) defines the directed inequalities independe
 * [The sharp examples](SplitRounding/Families.lean) give both errors on six rows in every odd precision from five bits onward. With positive computed training size, six is the least such population for binary64.
 * The [guarded correction](experiments/complement.patch) preserves totals that already match and recomputes mismatches for exact complements using integer ratios. The proof identifies when the retained counts can still differ from exact floor and ceiling.
 
-The API allows deliberate subsampling. Its general proportion language leaves the treatment of near-integer products open. This is a numerical failure of conservation for exact complements. The familiar [reported case](https://stackoverflow.com/questions/67684768) with `.7` and `.3` has a different input condition. Their exact sum is $1-2^{-54}$. The patch leaves that request alone.
+The API leaves the treatment of near-integer products open. The conservation result concerns exact complements.
 
 ## Choosing a split
 
-Supply a single size to let the library compute its complement. For a precise decimal policy, compute integer counts from decimal strings and pass those counts. For example, `train_size=63, test_size=27` covers 90 rows. The [executable reference](experiments/reproduce.py) demonstrates both policies and the consequences of mixing them.
+The guard leaves inexact complements such as `.7` and `.3` unchanged. Supply a single size to let the library compute its complement. For a precise decimal policy, compute integer counts from decimal strings and pass those counts. For example, `train_size=63, test_size=27` covers 90 rows. The [executable reference](experiments/reproduce.py) demonstrates both policies and the consequences of mixing them.
 
 ```sh
 lake exe cache get
