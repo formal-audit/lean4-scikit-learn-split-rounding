@@ -52,4 +52,9 @@ def threshold (D a n : ℤ) : ℤ := 2 * (D - a * n % D)
 def crosses (s : ℕ) (a n z : ℤ) : ℤ :=
   if threshold (scale s) a n ≤ step s z then 1 else 0
 
+/-- Recompute only mismatched totals at exact complements. -/
+def repair (s : ℕ) (a b n : ℤ) : ℤ × ℤ :=
+  let c := counts s a b n
+  if a + b = scale s ∧ c.1 + c.2 ≠ n then allocate (scale s) a n else c
+
 end SplitRounding

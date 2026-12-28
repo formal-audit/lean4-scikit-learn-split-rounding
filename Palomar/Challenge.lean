@@ -52,6 +52,11 @@ def threshold (D a n : ℤ) : ℤ := 2 * (D - a * n % D)
 def crosses (s : ℕ) (a n z : ℤ) : ℤ :=
   if threshold (scale s) a n ≤ step s z then 1 else 0
 
+/-- Recompute only mismatched totals at exact complements. -/
+def repair (s : ℕ) (a b n : ℤ) : ℤ × ℤ :=
+  let c := counts s a b n
+  if a + b = scale s ∧ c.1 + c.2 ≠ n then allocate (scale s) a n else c
+
 end SplitRounding
 
 open SplitRounding
@@ -111,5 +116,17 @@ theorem percentages :
     admissible 52 a b 180 ∧ admissible 52 c d 25 ∧
     allocate (scale 52) a 180 = (62, 118) ∧ counts 52 a b 180 = (62, 117) ∧
     allocate (scale 52) c 25 = (17, 8) ∧ counts 52 c d 25 = (18, 8) := by sorry
+
+/-- Preserve every covered pair. On complementary inputs the guarded correction
+conserves the total, with each coordinate changing by at most one. The exact
+quota law fails precisely when both boundaries were crossed. -/
+theorem guarded_repair (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
+    let c := counts s a b n
+    let r := repair s a b n
+    excess n r = 0 ∧ (excess n c = 0 → r = c) ∧
+    (excess n c ≠ 0 → quota (scale s) a b n r) ∧
+    c.1 - 1 ≤ r.1 ∧ r.1 ≤ c.1 ∧ c.2 ≤ r.2 ∧ r.2 ≤ c.2 + 1 ∧
+    (quota (scale s) a b n r ↔
+      min (step s (a * n)) (step s (b * n)) < threshold (scale s) a n) := by sorry
 
 end SplitRoundingChallenge

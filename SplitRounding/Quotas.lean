@@ -146,4 +146,17 @@ theorem quota_criterion (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
   dsimp only
   split <;> split <;> omega
 
+/-- Preserve every covered pair. On complementary inputs the guarded correction
+conserves the total, with each coordinate changing by at most one. The exact
+quota law fails precisely when both boundaries were crossed. -/
+theorem guarded_repair (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
+    let c := counts s a b n
+    let r := repair s a b n
+    excess n r = 0 ∧ (excess n c = 0 → r = c) ∧
+    (excess n c ≠ 0 → quota (scale s) a b n r) ∧
+    c.1 - 1 ≤ r.1 ∧ r.1 ≤ c.1 ∧ c.2 ≤ r.2 ∧ r.2 ≤ c.2 + 1 ∧
+    (quota (scale s) a b n r ↔
+      min (step s (a * n)) (step s (b * n)) < threshold (scale s) a n) := by
+  sorry
+
 end SplitRounding

@@ -10,7 +10,8 @@
     "SplitRoundingChallenge.quota_criterion",
     "SplitRoundingChallenge.six_rows",
     "SplitRoundingChallenge.minimal_binary64",
-    "SplitRoundingChallenge.percentages"
+    "SplitRoundingChallenge.percentages",
+    "SplitRoundingChallenge.guarded_repair"
   ],
   "permitted_axioms": [
     "propext",

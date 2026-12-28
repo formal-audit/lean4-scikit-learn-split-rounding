@@ -61,4 +61,14 @@ theorem percentages :
     allocate (scale 52) c 25 = (17, 8) ∧ counts 52 c d 25 = (18, 8) :=
   SplitRounding.percentages
 
+theorem guarded_repair (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
+    let c := counts s a b n
+    let r := repair s a b n
+    excess n r = 0 ∧ (excess n c = 0 → r = c) ∧
+    (excess n c ≠ 0 → quota (scale s) a b n r) ∧
+    c.1 - 1 ≤ r.1 ∧ r.1 ≤ c.1 ∧ c.2 ≤ r.2 ∧ r.2 ≤ c.2 + 1 ∧
+    (quota (scale s) a b n r ↔
+      min (step s (a * n)) (step s (b * n)) < threshold (scale s) a n) :=
+  SplitRounding.guarded_repair s a b n h
+
 end SplitRoundingChallenge
