@@ -13,6 +13,7 @@ ordered synthetic series, last value 100, zero forecast, MSE 0.0
 ShuffleSplit omitted [172]
 StratifiedShuffleSplit omitted [94]
 GroupShuffleSplit, omitted groups [5] omitted rows 1000
+train_test_split float16 halves InvalidParameterError
 ShuffleSplit float16 halves 2049 omitted 1
 ShuffleSplit float16 halves 32784 omitted 16
 ShuffleSplit float16 halves 65519 omitted 15
@@ -30,6 +31,7 @@ ordered synthetic series, last value 100, zero forecast, MSE 84.74576
 ShuffleSplit omitted []
 StratifiedShuffleSplit omitted []
 GroupShuffleSplit, omitted groups [] omitted rows 0
+train_test_split float16 halves InvalidParameterError
 ShuffleSplit float16 halves 2049 omitted 0
 ShuffleSplit float16 halves 32784 omitted 0
 ShuffleSplit float16 halves 65519 omitted 0

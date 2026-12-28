@@ -1,0 +1,287 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=1in,bottom=1in,headheight=15pt,headsep=.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,fancyhdr,xcolor,microtype}
+\definecolor{ink}{HTML}{123343}
+\definecolor{sea}{HTML}{006965}
+\definecolor{accent}{HTML}{A73915}
+\usepackage[pdftitle={When complementary split sizes lose an observation},pdfauthor={},colorlinks=true,allcolors=sea]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea} Complementary split sizes}
+\fancyhead[R]{\small\sffamily\color{ink} Binary rounding and sample allocation}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.12}
+\linespread{1.025}
+\raggedbottom
+\newtheoremstyle{result}{5pt}{3pt}{\itshape}{}{\color{sea}\bfseries}{.}{.6em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newcommand{\lean}[1]{\textup{\small\ttfamily\color{sea}\detokenize{#1}}}
+\newcommand{\head}[1]{\par\textbf{\color{ink}#1}\enspace}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\captiontext}[1]{\par{\small\color{ink}#1\par}}
+\newcommand{\auditTitle}[1]{\thispagestyle{plain}{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont #1\par}\smallskip}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\begin{document}
+
+\newcommand{\fl}{\operatorname{RN}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\auditTitle{When complementary split sizes\\lose an observation}
+
+\textbf{Abstract.}
+The binary64 values of \code{0.35} and \code{0.65} sum to exactly one.
+On 180 observations, scikit-learn 1.10.0 returns 62 training observations
+and 117 test observations. The decimal conversion error cancels in the
+sum. The products have different spacings, so one rounds to an integer and
+the other stays fractional. A threshold on the exact remainder classifies
+loss, conservation and excess. Lean 4 verifies the threshold, a sharp
+bound, the smallest binary64 example with positive training size and a
+correction preserving all splits that already cover the input.
+
+\section{Which observation disappears?}
+The public call below splits a time-ordered sequence without shuffling.
+\begin{verbatim}
+from sklearn.model_selection import train_test_split
+a, b = train_test_split(range(180), train_size=0.35,
+                        test_size=0.65, shuffle=False)
+print(len(a), len(b), b[-1])                 # 62 117 178
+\end{verbatim}
+Index 179 is missing. The validator takes the floor of the training
+product and the ceiling of the test product \cite{split}. Write $D=2^{53}$.
+The exact binary inputs have numerators $3152519739159347$ and
+$5854679515581645$ over $D$. Their exact products with 180 are
+$63-36/D$ and $117+36/D$. The first rounds down to $63-64/D$,
+the second down to $117$. The ceiling therefore loses a row.
+
+\begin{center}
+\includegraphics[width=.98\linewidth]{split.pdf}
+\end{center}
+\captiontext{Figure 1. Both products are $36/D$ from the relevant integer.
+Their midpoint distances are $32/D$ and $64/D$. The horizontal coordinate
+increases away from each integer.}
+
+\newpage
+\section{Exact quotas and floating products}
+Let $x=a/D$ and $y=b/D$ with $a,b$ positive integers and $a+b=D$.
+An allocation $(u,v)$ satisfies the directed quotas if
+\[
+ uD\le an<(u+1)D,\qquad (v-1)D<bn\le vD.
+\]
+These inequalities express the directions chosen in the source. The API
+permits subsampling when both sizes are supplied. It describes fractions
+and the default complement, without a rule for rounding near integer
+products \cite{api}. Conservation for exact complements follows from the
+quotas themselves.
+
+\begin{theorem}[Unique allocation]\label{thm:quota}
+For $D>0$ and $a+b=D$, the directed quotas hold exactly for
+$(q,n-q)$ where $q=\lfloor an/D\rfloor$. Its total is $n$.
+\end{theorem}
+\begin{proof}
+Substituting $bn=nD-an$ in the second interval gives the first interval
+with $u=n-v$. Euclidean division fixes both indices.
+\hfill\lean{exact_quotas}
+\end{proof}
+
+\head{Machine model.}
+Use $p=s+1$ significant bits and $D=2^p$. Every pair of positive exactly
+complementary binary values in this format lies on the $1/D$ grid.
+Indeed, the larger lies in $[1/2,1)$, whose spacing is $1/D$. Subtracting
+its numerator from $D$ gives the other numerator. Assume the integer $n$
+is represented exactly, $1\le n\le 2^s$, and that no exponent limit is
+encountered. Measure products in units of $1/D$. The spacing used at an
+exact positive integer numerator $z$ is
+\[
+ g(z)=2^{\max(0,\lfloor\log_2 z\rfloor-s)}.
+\]
+The clamp to one leaves fine-grid results exact. Above it, retaining $p$
+bits amounts to rounding $z$ to a nearest multiple of $g(z)$, with ties
+to an even index \cite{goldberg}. The power of two at the upper end
+of the interval is itself on that grid. Denote the rounded multiple of
+$g$ by $\fl_g(z)$.
+
+\begin{theorem}[Even boundary]\label{thm:cell}
+For integers $z,k$ and $g>0$, let $B=2kg$. Then
+$\fl_g(z)<B$ exactly when $2(B-z)>g$, and $\fl_g(z)>B$ exactly when
+$2(z-B)>g$.
+\end{theorem}
+\begin{proof}
+Write $z=ig+r$, $0\le r<g$. If $i<2k-1$ or $i>2k$, either choice between
+the adjacent multiples is on the same side. For $i=2k-1$ the upper
+multiple wins the tie. For $i=2k$ the lower wins it.
+\hfill\lean{even_cell}
+\end{proof}
+
+\newpage
+\section{An exact test for coverage}
+Set $r=an\bmod D$, $t=2(D-r)$, $g=g(an)$ and $j=g(bn)$.
+The validator's counts before rejection are
+\[
+ U=\left\lfloor\fl_g(an)/D\right\rfloor,\qquad
+ V=\left\lceil\fl_j(bn)/D\right\rceil .
+\]
+Even at $r=0$, $D-r$ measures the distance to the next \emph{strictly}
+higher training boundary.
+
+\begin{theorem}[Boundary shifts]\label{thm:decomposition}
+With the machine assumptions above,
+\[
+ (U,V)=(q+\ind{t\le g},\ n-q-\ind{t\le j}).
+\]
+\end{theorem}
+\begin{proof}
+Each positive product numerator is less than $2^{2s+1}$. Hence the
+grid spacings are powers of two at most $2^s$, and every multiple of $D$
+has even index on each grid. For $z=qD+r$, Theorem~\ref{thm:cell}
+puts its rounded value at or above $qD$ and below $(q+2)D$. It reaches
+$(q+1)D$ exactly for $t\le g$. For the test side, negate the product
+and its rounded value. The comparison with an integer boundary reverses,
+and the second inequality of Theorem~\ref{thm:cell} applies. Since
+$-bn=(q-n)D+r$, the same remainder controls this floor. Negating the
+floor gives the ceiling.
+\hfill\lean{decomposition}
+\end{proof}
+
+\begin{theorem}[Classification]\label{thm:class}
+The excess $E=U+V-n$ satisfies $-1\le E\le 1$, with
+\[
+ E=-1\ \Longleftrightarrow\ g<t\le j,\qquad
+ E=1\ \Longleftrightarrow\ j<t\le g .
+\]
+If $a\le b$ then $E\le0$. If $b\le a$ then $E\ge0$.
+The quotas hold exactly when $\max(g,j)<t$.
+\end{theorem}
+\begin{proof}
+Subtract the indicator functions. The spacing is nondecreasing in the
+product, so the larger side bounds the smaller one's indicator. The
+unique quota allocation requires both indicators to vanish.
+\par\hfill\lean{classification}\quad\lean{direction}\quad\lean{quota_criterion}
+\end{proof}
+
+For $E=1$ the validator raises an exception. For $E=-1$ with $U>0$,
+the ordered splitter takes $U$ initial rows followed by $V$ rows.
+With shuffling the unused row is determined by the permutation. The
+validator for grouped splitting counts distinct groups, so the number
+of rows in an omitted group has no universal bound.
+
+\newpage
+\section{Sharpness and minimality}
+\begin{theorem}[An infinite family]\label{thm:family}
+For $p=2m+5$, $m\in\N$, and $n=6$, the training numerator
+$a=(D-2)/3$ with test numerator $D-a$ gives quotas $(1,5)$ and
+counts $(1,4)$. The choice $a=(5D-4)/6$ gives quotas $(4,2)$ and
+counts $(5,2)$. Both pairs satisfy the machine hypotheses.
+\end{theorem}
+\begin{proof}
+$D=32\cdot4^m$ is $2$ modulo $6$, so these are positive integer
+numerators below $D$. The training products are $2D-4$ and $5D-4$.
+In each case $t=8$. The spacing is at least eight exactly from
+$4D$ onwards. In the first case the test product $4D+4$ crosses
+the boundary. In the second the training product crosses it, while
+the test product $D+4$ stays below the spacing cutoff.
+\hfill\lean{six_rows}
+\end{proof}
+
+\begin{theorem}[Least binary64 size]\label{thm:least}
+For $p=53$ and $1\le n<6$ with positive computed training count,
+$E=0$ for all complementary pairs.
+\end{theorem}
+\begin{proof}
+Both numerators are below $8D$, so both spacings are at most eight.
+Unless $d=D-r\le4$ the indicators vanish. Otherwise $an=kD-d$ for
+$1\le k\le n$. This confines the search to $n\le5$, $k\le n$,
+$1\le d\le4$ and $kD\equiv d\pmod n$. For each such triple Lean
+evaluates the quotient $a=(kD-d)/n$ and the rounded count formula
+by kernel reduction. The possible $d$ for increasing $k$, with a dot
+for an empty set, are
+\[
+\begin{array}{c|ccccc}
+n\backslash k &1&2&3&4&5\\\hline
+1&1,2,3,4\\
+2&2,4&2,4\\
+3&2&1,4&3\\
+4&4&4&4&4\\
+5&2&4&1&3&\cdot
+\end{array}
+\]
+Each excess is zero or the training count is zero. The latter fails
+the separate nonempty-training check.
+\hfill\lean{minimal_binary64}
+\end{proof}
+
+\begin{theorem}[Percentage inputs]\label{thm:percent}
+At $p=53$, Figure~1 has quotas $(62,118)$ and counts $(62,117)$.
+For $n=25$ and numerators $6485183463413514$ and $2522015791327478$,
+the quotas are $(17,8)$ and counts $(18,8)$.
+\end{theorem}
+\begin{proof}
+The triples $(g,j,t)$ are $(64,128,72)$ and $(32,8,12)$.
+Direct evaluation gives the same results.
+\hfill\lean{percentages}
+\end{proof}
+
+\newpage
+\section{A correction and its cost}
+Define $R$ to return $(q,n-q)$ for a mismatched total at exact
+complements and to leave other outputs alone. The accompanying patch
+tests complementarity by cross multiplication of integer ratios.
+Its division uses unbounded integers. The test precedes the final
+size checks and follows the product evaluations.
+
+\begin{theorem}[Guarded correction]\label{thm:repair}
+For the complementary machine inputs, $R_1+R_2=n$. If $E=0$ then
+$R=(U,V)$. Otherwise $R$ satisfies the quotas. In all cases
+\[
+ U-1\le R_1\le U,\qquad V\le R_2\le V+1.
+\]
+The corrected pair satisfies the quotas exactly when $\min(g,j)<t$.
+\end{theorem}
+\begin{proof}
+Unequal indicators force a recomputation. Equal indicators preserve
+coverage. When both are one the output already sums to $n$, yet
+moves a row from test to training relative to the exact quotas.
+This is the only remaining violation.
+\hfill\lean{guarded_repair}
+\end{proof}
+
+For the fractions in Figure~1 at $n=20$, the patch preserves $(7,13)$.
+The exact binary quotas are $(6,14)$. Recomputing every complementary
+pair would change this familiar percentage split. A caller who needs
+decimal quotas can pass integer counts derived from decimal strings.
+
+\head{Measurements.}
+On all positive complementary integer percentages and sizes 100 through
+10000, restricted to pairs also exactly complementary in binary64,
+the observed omission rate was $0.0211\%$ and the excess rate was
+$0.1362\%$. These frequencies refer to a uniform grid of requests.
+The recorded experiment separately exercises a grouped omission and
+the release tests. The formal results concern the arithmetic.
+They do not certify the Python runtime, permutation generator or API
+validation. In particular, a small floating type can round $n$ itself
+during scalar promotion. For example, the direct \code{ShuffleSplit}
+path with binary16 halves and $n=32784$ loses 16 observations.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{split} scikit-learn 1.10.0.
+\href{https://github.com/scikit-learn/scikit-learn/blob/6bc0bbcca5e0d30fec68ec4be8363e5a1a787516/sklearn/model_selection/_split.py\#L2424-L2496}{Size validation and split implementation}.
+\bibitem{api} scikit-learn.
+\href{https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html}{Train and test split API}.
+See also the \href{https://stackoverflow.com/questions/67684768}{2021 report} on \code{0.7} and \code{0.3}, which sum to $1-2^{-54}$ as binary64 values.
+\bibitem{goldberg} D. Goldberg (1991).
+\href{https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html}{What every computer scientist should know about floating-point arithmetic}.
+\emph{ACM Computing Surveys} 23(1).
+\end{thebibliography}
+\endgroup
+\end{document}

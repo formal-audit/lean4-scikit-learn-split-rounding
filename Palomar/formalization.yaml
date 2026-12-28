@@ -1,0 +1,134 @@
+version: "v0.4"
+
+project:
+  name: "When complementary split sizes lose an observation"
+  description: >-
+    A training floor and test ceiling on separately rounded products can lose a sample
+    or exceed the population even for exactly complementary binary fractions. The
+    exact remainder and the product spacings classify both failures. Six samples
+    suffice in every odd precision from five bits onward. Six is minimal for binary64
+    with positive computed training size.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: ["math.NA", "stat.CO"]
+  msc2020: ["65G50", "68V15", "62R07"]
+
+sources:
+  - title: "When complementary split sizes lose an observation"
+    authors: [The-Anh Vu-Le]
+    type: original-proof
+    relationship: other
+    location: docs/paper/main.pdf
+    note: >-
+      Lean checks the unique allocation, the rounding boundary, both product shifts,
+      sharp discrepancy and direction laws, minimal binary64 examples and a guarded
+      correction with an exact characterization of remaining quota errors.
+  - title: "scikit-learn 1.10.0 split validation"
+    type: other
+    location: "https://github.com/scikit-learn/scikit-learn/blob/6bc0bbcca5e0d30fec68ec4be8363e5a1a787516/sklearn/model_selection/_split.py#L2424-L2496"
+    relationship: background
+    note: >-
+      The count helper supplies the implementation and the floor and ceiling
+      conventions.
+  - title: "A missing row in train_test_split"
+    type: other
+    location: "https://stackoverflow.com/questions/67684768"
+    relationship: background
+    note: >-
+      Prior report for decimal 0.7 and 0.3, whose binary expansions are not exactly
+      complementary.
+  - title: "What every computer scientist should know about floating-point arithmetic"
+    type: article
+    location: "https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html"
+    relationship: background
+    note: >-
+      Rounding background for binary arithmetic.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Lean checks the unique allocation, the rounding boundary, both product shifts,
+    sharp discrepancy and direction laws, minimal binary64 examples and a guarded
+    correction with an exact characterization of remaining quota errors.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      framework: Lean command line
+      tool_setup: >-
+        Lean 4.37.1 with Mathlib v4.37.1, a transitive axiom check
+        and sandboxed Comparator. See docs/CREDITS.md for model and workflow.
+      cost:
+        wall_time: shared research session
+        spend_usd: not tracked
+        hardware: local x86-64 Linux workstation
+  notes: The responsible maintainer directed the research and verification.
+
+fidelity:
+  divergences: >-
+    The model uses nearest-even binary arithmetic with exact sample counts up to half
+    the common denominator and no exponent clipping. The execution evidence covers
+    parameter handling, slicing, class and group use, and the distinct case of
+    conversion of a large sample count to binary16.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated mathematical and software review
+  notes: >-
+    The evidence includes kernel replay, exact rational checks of binary64 witnesses,
+    a finite percentage survey and release tests with and without the guarded
+    correction. No human review is claimed.
+
+alignment:
+  namespace: SplitRoundingChallenge
+  statements:
+    - source: "thm:quota"
+      lean: SplitRoundingChallenge.exact_quotas
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:cell"
+      lean: SplitRoundingChallenge.even_cell
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:decomposition"
+      lean: SplitRoundingChallenge.decomposition
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:class"
+      lean: SplitRoundingChallenge.classification
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:class"
+      lean: SplitRoundingChallenge.quota_criterion
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:family"
+      lean: SplitRoundingChallenge.six_rows
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:least"
+      lean: SplitRoundingChallenge.minimal_binary64
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:percent"
+      lean: SplitRoundingChallenge.percentages
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:repair"
+      lean: SplitRoundingChallenge.guarded_repair
+      module: Palomar.Solution
+      status: proved
+    - source: "thm:class"
+      lean: SplitRoundingChallenge.direction
+      module: Palomar.Solution
+      status: proved

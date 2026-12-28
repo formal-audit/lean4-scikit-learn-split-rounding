@@ -103,6 +103,13 @@ def examples(fixed):
         len(missing),
     )
     half = np.float16(0.5)
+    try:
+        train_test_split(range(2049), train_size=half, test_size=half)
+    except ValueError as error:
+        assert "test_size" in str(error) and "float16" in str(error)
+        print("train_test_split float16 halves", type(error).__name__)
+    else:
+        raise AssertionError("Unexpected float16 acceptance")
     for n in [2049, 32784, 65519]:
         train, test = next(
             ShuffleSplit(
