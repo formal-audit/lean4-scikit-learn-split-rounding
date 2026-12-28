@@ -1,0 +1,8 @@
+SplitRoundingChallenge.exact_quotas uses [propext, Classical.choice, Quot.sound]
+SplitRoundingChallenge.minimal_binary64 uses [propext, Classical.choice, Quot.sound]
+SplitRoundingChallenge.even_cell uses [propext, Classical.choice, Quot.sound]
+SplitRoundingChallenge.classification uses [propext, Classical.choice, Quot.sound]
+SplitRoundingChallenge.decomposition uses [propext, Classical.choice, Quot.sound]
+SplitRoundingChallenge.percentages uses [propext]
+SplitRoundingChallenge.quota_criterion uses [propext, Classical.choice, Quot.sound]
+SplitRoundingChallenge.six_rows uses [propext, Classical.choice, Quot.sound]
