@@ -1,0 +1,10 @@
+/.lake
+/notes
+/CLAUDE.md
+/.vscode
+/.venv
+__pycache__/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+*.pyc

@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "definition_names": [],
+  "theorem_names": [
+    "SplitRoundingChallenge.exact_quotas",
+    "SplitRoundingChallenge.even_cell",
+    "SplitRoundingChallenge.decomposition",
+    "SplitRoundingChallenge.classification",
+    "SplitRoundingChallenge.quota_criterion",
+    "SplitRoundingChallenge.six_rows",
+    "SplitRoundingChallenge.minimal_binary64",
+    "SplitRoundingChallenge.percentages"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
