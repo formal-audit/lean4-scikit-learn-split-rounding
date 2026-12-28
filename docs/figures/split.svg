@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="370" viewBox="0 0 1050 370" font-family="Liberation Sans, Arial, sans-serif"><title>Equal exact distances, different rounded distances</title><rect width="1050" height="370" fill="#ffffff"/>
+<text x="32" y="33" fill="#123343" font-weight="700" font-size="24" text-anchor="start">Distance from the integer boundary</text>
+<text x="1018" y="33" fill="#415765" font-weight="400" font-size="19" text-anchor="end">Units of 2⁻⁵³ rows</text>
+<text x="32" y="117" fill="#123343" font-weight="700" font-size="22" text-anchor="start">Training</text>
+<text x="32" y="143" fill="#415765" font-weight="400" font-size="18" text-anchor="start">below 63</text>
+<text x="910" y="117" fill="#123343" font-weight="700" font-size="21" text-anchor="middle">floor → 62</text>
+<rect x="229" y="102" width="144.0" height="30" fill="#d9f0ee"/>
+<path d="M 229,117 H 517.0" stroke="#8097a3" stroke-width="2"/>
+<path d="M 373.0,101 v32" stroke="#415765" stroke-dasharray="3 3"/>
+<text x="373.0" y="156" fill="#415765" font-weight="400" font-size="17" text-anchor="middle">tie at 32</text>
+<circle cx="229" cy="117" r="5" fill="#123343"/>
+<text x="229" y="156" fill="#123343" font-weight="400" font-size="18" text-anchor="middle">0</text>
+<circle cx="517.0" cy="117" r="5" fill="#123343"/>
+<text x="517.0" y="156" fill="#123343" font-weight="400" font-size="18" text-anchor="middle">64</text>
+<path d="M 391.0,117 H 517.0" stroke="#b74519" stroke-width="3"/>
+<circle cx="517.0" cy="117" r="10" stroke="#b74519" stroke-width="3" fill="none"/>
+<circle cx="391.0" cy="117" r="6" fill="#b74519"/>
+<text x="391.0" y="90" fill="#b74519" font-weight="700" font-size="18" text-anchor="middle">exact 36</text>
+<text x="32" y="260" fill="#123343" font-weight="700" font-size="22" text-anchor="start">Test</text>
+<text x="32" y="286" fill="#415765" font-weight="400" font-size="18" text-anchor="start">above 117</text>
+<text x="910" y="260" fill="#b74519" font-weight="700" font-size="21" text-anchor="middle">ceiling → 117</text>
+<rect x="229" y="245" width="288.0" height="30" fill="#d9f0ee"/>
+<path d="M 229,260 H 805.0" stroke="#8097a3" stroke-width="2"/>
+<path d="M 517.0,244 v32" stroke="#415765" stroke-dasharray="3 3"/>
+<text x="517.0" y="299" fill="#415765" font-weight="400" font-size="17" text-anchor="middle">tie at 64</text>
+<circle cx="229" cy="260" r="5" fill="#123343"/>
+<text x="229" y="299" fill="#123343" font-weight="400" font-size="18" text-anchor="middle">0</text>
+<circle cx="805.0" cy="260" r="5" fill="#123343"/>
+<text x="805.0" y="299" fill="#123343" font-weight="400" font-size="18" text-anchor="middle">128</text>
+<path d="M 391.0,260 H 229" stroke="#b74519" stroke-width="3"/>
+<circle cx="229" cy="260" r="10" stroke="#b74519" stroke-width="3" fill="none"/>
+<circle cx="391.0" cy="260" r="6" fill="#b74519"/>
+<text x="391.0" y="233" fill="#b74519" font-weight="700" font-size="18" text-anchor="middle">exact 36</text>
+<text x="32" y="349" fill="#00716f" font-weight="400" font-size="18" text-anchor="start">Shading marks the distances that round to the integer. The ring marks the rounded product.</text>
+</svg>

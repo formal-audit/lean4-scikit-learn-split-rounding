@@ -1,0 +1,6 @@
+n train test, median microseconds per call, release and guarded
+180 0.35 0.65 0.463 0.894
+180 0.4 0.6 0.453 0.486
+100 0.4 0.4 0.456 0.774
+180 None 0.25 0.475 0.498
+100 70 30 0.422 0.447

@@ -1,0 +1,21 @@
+--- a/sklearn/model_selection/_split.py
++++ b/sklearn/model_selection/_split.py
+@@ -2476,6 +2476,18 @@
+     elif test_size is None:
+         n_test = n_samples - n_train
+
++    # Rescue inconsistent totals only at exactly complementary binary fractions.
++    if (
++        n_train + n_test != n_samples
++        and isinstance(train_size, (float, np.floating))
++        and isinstance(test_size, (float, np.floating))
++    ):
++        a, d = train_size.as_integer_ratio()
++        b, e = test_size.as_integer_ratio()
++        if a * e + b * d == d * e:
++            n_train = a * int(n_samples) // d
++            n_test = int(n_samples) - n_train
++
+     if n_train + n_test > n_samples:
+         raise ValueError(
+             "The sum of train_size and test_size = %d, "

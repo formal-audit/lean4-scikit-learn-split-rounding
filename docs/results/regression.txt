@@ -1,0 +1,8 @@
+subsampling, integral, omitted-size, validation and scalar controls passed
+targeted boundary trials, excess frequencies [(-1, 1788), (0, 26473), (1, 1739)]
+percent literals, n from 100 through 10000
+sweep {'all': 980199, 'omitted': 448, 'rejected': 1399, 'exact': 346535, 'loss': 73, 'over': 472, 'both': 5114}
+exact train fractions with coverage failures [0.35, 0.47, 0.72, 0.73, 0.86]
+test fraction at least half, train computed by subtraction
+sweep {'all': 495050, 'omitted': 4972, 'rejected': 0, 'exact': 495050, 'loss': 4972, 'over': 0, 'both': 2622}
+exact train fractions with coverage failures [0.06999999999999995, 0.07999999999999996, 0.08999999999999997, 0.09999999999999998, 0.10999999999999999, 0.18999999999999995, 0.19999999999999996, 0.20999999999999996, 0.21999999999999997, 0.22999999999999998, 0.31999999999999995, 0.32999999999999996, 0.33999999999999997, 0.35, 0.43999999999999995, 0.44999999999999996, 0.45999999999999996, 0.47]

@@ -1,0 +1,60 @@
+name: Proofs and replays
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          build: true
+      - name: Audit library declarations and solution proofs
+        shell: bash
+        run: lake env lean scripts/Audit.lean | diff -u docs/results/lean.txt -
+      - name: Compare statements and replay proofs
+        run: lake env lake comparator --config=Palomar/comparator.json
+
+  calculations:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.14"
+      - name: Check the release, patch and independent references
+        run: |
+          python -m pip install -r experiments/requirements.txt
+          PYTHON=python bash scripts/check.sh
+          python experiments/release_tests.py --baseline
+          python experiments/release_tests.py
+
+  paper:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Typeset the manuscript
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended \
+            lmodern librsvg2-bin fonts-liberation
+          pdf=$(bash docs/paper/build.sh)
+          test -s "$pdf"
+          if grep -E 'undefined references|undefined citations|Overfull' "$(dirname "$pdf")/main.log"; then
+            exit 1
+          fi
