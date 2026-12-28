@@ -71,4 +71,9 @@ theorem guarded_repair (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
       min (step s (a * n)) (step s (b * n)) < threshold (scale s) a n) :=
   SplitRounding.guarded_repair s a b n h
 
+theorem direction (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
+    (a ≤ b → excess n (counts s a b n) ≤ 0) ∧
+    (b ≤ a → 0 ≤ excess n (counts s a b n)) :=
+  SplitRounding.direction s a b n h
+
 end SplitRoundingChallenge

@@ -11,7 +11,8 @@
     "SplitRoundingChallenge.six_rows",
     "SplitRoundingChallenge.minimal_binary64",
     "SplitRoundingChallenge.percentages",
-    "SplitRoundingChallenge.guarded_repair"
+    "SplitRoundingChallenge.guarded_repair",
+    "SplitRoundingChallenge.direction"
   ],
   "permitted_axioms": [
     "propext",

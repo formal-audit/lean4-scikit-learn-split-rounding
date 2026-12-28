@@ -129,4 +129,9 @@ theorem guarded_repair (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
     (quota (scale s) a b n r ↔
       min (step s (a * n)) (step s (b * n)) < threshold (scale s) a n) := by sorry
 
+/-- The smaller quota determines the direction of a possible discrepancy. -/
+theorem direction (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
+    (a ≤ b → excess n (counts s a b n) ≤ 0) ∧
+    (b ≤ a → 0 ≤ excess n (counts s a b n)) := by sorry
+
 end SplitRoundingChallenge
