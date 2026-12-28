@@ -168,6 +168,23 @@ theorem guarded_repair (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
 theorem direction (s : ℕ) (a b n : ℤ) (h : admissible s a b n) :
     (a ≤ b → excess n (counts s a b n) ≤ 0) ∧
     (b ≤ a → 0 ≤ excess n (counts s a b n)) := by
-  sorry
+  have hc := classification s a b n h
+  dsimp only at hc
+  obtain ⟨ha, hb, _, hn, _⟩ := h
+  have mono (x y : ℤ) (hx : 0 < x) (hxy : x ≤ y) : step s x ≤ step s y := by
+    have hy : y.natAbs ≠ 0 := by omega
+    have hu := (Nat.log2_lt hy).mp (Nat.lt_succ_self _)
+    have hu' : x.natAbs < 2 ^ (y.natAbs.log2 + 1) :=
+      lt_of_le_of_lt (by omega) hu
+    have hm := (Nat.log2_lt (n := x.natAbs) (by omega)).mpr hu'
+    exact pow_le_pow_right₀ (by decide : (1 : ℤ) ≤ 2)
+      (show x.natAbs.log2 - s ≤ y.natAbs.log2 - s by omega)
+  constructor
+  · intro hle
+    have hs := mono _ _ (mul_pos ha hn) (mul_le_mul_of_nonneg_right hle hn.le)
+    omega
+  · intro hle
+    have hs := mono _ _ (mul_pos hb hn) (mul_le_mul_of_nonneg_right hle hn.le)
+    omega
 
 end SplitRounding
